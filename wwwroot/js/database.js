@@ -2,7 +2,7 @@
 window.context = {
     db: null,
     justUpgraded: false,
-    currentVersion: 8,
+    currentVersion: 9,
     previousVersion: 0,
     dbName: 'db',
     debugMode: true,
@@ -65,6 +65,7 @@ function SchemaUpgrade() {
             database.schemaUpgradeFunctions[4]();
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 1:
         case 2:
@@ -74,6 +75,7 @@ function SchemaUpgrade() {
             database.schemaUpgradeFunctions[4]();
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 3:
             database.schemaUpgradeFunctions[2]();
@@ -81,26 +83,34 @@ function SchemaUpgrade() {
             database.schemaUpgradeFunctions[4]();
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 4:
             database.schemaUpgradeFunctions[3]();
             database.schemaUpgradeFunctions[4]();
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 5:
             database.schemaUpgradeFunctions[4]();
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 6:
             database.schemaUpgradeFunctions[5]();
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 7:
             database.schemaUpgradeFunctions[6]();
+            database.schemaUpgradeFunctions[7]();
             break;
         case 8:
+            database.schemaUpgradeFunctions[7]();
+            break;
+        case 9:
             break;
         default:
             upgradeWasNotSuccess = true;
@@ -557,6 +567,12 @@ window.database = {
             booksObjectStore_RO.createIndex("ShortName", "ShortName", { unique: true });
             context.db.createObjectStore('verses_RO', { keyPath: ['BookId', 'Chapter', 'Id'] });
             context.db.createObjectStore('lessons_RO', { keyPath: ['UnitId', 'Id'] });
+        },
+        function /*7*/() {
+            var os = context.db.createObjectStore('readerFiles', { keyPath: 'id', autoIncrement: true });
+            os.createIndex('numberInUnit_unit', ['numberInUnit', 'unit'], { unique: true });
+            os.createIndex('unit', ['unit'], { unique: false });
+            os.createIndex('isManual', 'isManual', { unique: false });
         }
     ],
     fetchJson: async (path, dbStore) => {

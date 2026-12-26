@@ -1,40 +1,107 @@
 ﻿@inherits InteractionComponentBase<Bible_Blazer_PWA.Components.Interactor.Reader.ReaderInteractionModel>
 @using BibleComponents
+@using Bible_Blazer_PWA.Components
+@using Bible_Blazer_PWA.DataBase.DTO
 @using Microsoft.AspNetCore.Components.Forms
 @using MudBlazor
 @using System.IO
 @inject IJSRuntime JSRuntime
+@inject IDialogService DialogService
 
-@if (Data is not null)
+@if (currentLesson is not null)
 {
+    <MudButton Variant="Variant.Text"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.ArrowBack"
+               OnClick="CloseLesson">
+        К списку
+    </MudButton>
     <MudText Typo="Typo.subtitle2" Class="mt-3 mb-1">
         <MudIcon Icon="@Icons.Material.Filled.InsertDriveFile" Class="mr-2" />
         @FileName
     </MudText>
-    <SimpleLessonElementContainer ElementData="Data" InteractionPanel="Interaction.GetInteractionPanel()"></SimpleLessonElementContainer>
+    <SimpleLessonElementContainer ElementData="currentLesson" InteractionPanel="Interaction.GetInteractionPanel()"></SimpleLessonElementContainer>
 }
 else
 {
-    <InputFile id="lessonFilesInput" OnChange="LoadFile" hidden multiple />
-    <MudButton HtmlTag="label"
-    Variant="Variant.Filled"
-    Color="Color.Primary"
-    StartIcon="@Icons.Filled.UploadFile"
-    Disabled="@IsDisabled"
-    for="lessonFilesInput">
-        Открыть txt
-    </MudButton>
+    <div class="px-4 py-2">
+        <InputFile id="lessonFilesInput" OnChange="LoadFile" hidden multiple />
+        <MudButton HtmlTag="label"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   StartIcon="@Icons.Filled.UploadFile"
+                   Disabled="@IsDisabled"
+                   for="lessonFilesInput">
+            Открыть txt
+        </MudButton>
+
+        @if (manualLessons is not null)
+        {
+            <div class="mt-4" style="display:grid; grid-template-columns:minmax(0, max-content) max-content; column-gap:12px; row-gap:4px; align-items:center;">
+                @foreach (ReaderFileDto lesson in manualLessons)
+                {
+                    <MudText Class="cursor-pointer" @onclick="() => OpenLesson(lesson)">
+                        @lesson.Name
+                    </MudText>
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Size="Size.Small"
+                                   title="Удалить"
+                                   OnClick="() => DeleteLesson(lesson)" />
+                }
+            </div>
+        }
+    </div>
 }
 
 @code {
-    private string? FileName;
+    private string FileName;
     private bool IsDisabled;
-    private LessonElementData Data;
+    private LessonElementData currentLesson;
+    private ReaderFileDto[] manualLessons;
 
     protected override void OnInitialized()
     {
         base.OnInitialized();
         InteractionModel.OnRefreshNeeded += StateHasChanged;
+    }
+
+    private const string ManualUnit = "Manual";
+
+    private void OpenLesson(ReaderFileDto lesson)
+    {
+        FileName = lesson.Name;
+        currentLesson = LessonElementData.CreateSimpleElement(lesson.Value);
+    }
+
+    private void CloseLesson() => currentLesson = null;
+
+    private async Task DeleteLesson(ReaderFileDto lesson)
+    {
+        bool? confirmed = await DialogService.ShowMessageBox(
+            "Удаление урока",
+            $"Удалить урок «{lesson.Name}»? Это действие необратимо.",
+            yesText: "Удалить",
+            cancelText: "Отмена");
+        if (confirmed != true)
+            return;
+
+        var request = await db.DeleteRecordFromObjectStoreByKey("readerFiles", lesson.Id);
+        await request.GetTaskCompletionSourceWrapper();
+        manualLessons = manualLessons.Where(x => x.Id != lesson.Id).ToArray();
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSavedLessons();
+    }
+
+    private async Task LoadSavedLessons()
+    {
+        // The "unit" index has an array key path, so both range bounds must be arrays.
+        var request = await db.GetRangeFromObjectStoreByIndex<ReaderFileDto>(
+            "readerFiles", "unit", new[] { ManualUnit }, new[] { ManualUnit });
+        var lessons = await request.GetTaskCompletionSourceWrapper();
+        manualLessons = lessons.OrderBy(x => x.NumberInUnit).ToArray();
     }
 
     private async Task LoadFile(InputFileChangeEventArgs e)
@@ -44,12 +111,47 @@ else
 
         IsDisabled = true;
         IBrowserFile file = e.File;
-        FileName = file.Name;
+        FileName = Path.GetFileNameWithoutExtension(file.Name);
 
         using var stream = file.OpenReadStream(3_000_000);
         using var reader = new StreamReader(stream);
         string fileContent = await reader.ReadToEndAsync();
-        Data = LessonElementData.CreateSimpleElement(fileContent);
+
+        string lessonName = await AskLessonName(FileName);
+        currentLesson = LessonElementData.CreateSimpleElement(fileContent);
+
+        if (lessonName is not null)
+        {
+            FileName = lessonName;
+            await SaveLesson(lessonName, fileContent);
+        }
         IsDisabled = false;
+    }
+
+    private async Task<string> AskLessonName(string defaultName)
+    {
+        var parameters = new DialogParameters { { nameof(ReaderFileNameDialog.Name), defaultName } };
+        var options = new DialogOptions { CloseOnEscapeKey = true, DisableBackdropClick = true, FullWidth = true, MaxWidth = MaxWidth.ExtraSmall };
+        var result = await DialogService.Show<ReaderFileNameDialog>("Сохранить урок", parameters, options).Result;
+        return result.Cancelled ? null : (string)result.Data;
+    }
+
+    private async Task SaveLesson(string name, string content)
+    {
+        // Reload first: the initial load may not have completed yet, and numberInUnit is unique.
+        await LoadSavedLessons();
+        var readerFile = new ReaderFileDto
+        {
+            Name = name,
+            Value = content,
+            Unit = ManualUnit,
+            NumberInUnit = manualLessons.Length == 0 ? 1 : manualLessons.Max(x => x.NumberInUnit) + 1,
+            IsManual = true
+        };
+
+        var request = await db.StartPutIntoAutoincrementedObjectStore<int>(
+            "readerFiles", nameof(ReaderFileDto.Id), readerFile);
+        readerFile.Id = await request.GetTaskCompletionSourceWrapper();
+        manualLessons = manualLessons.Append(readerFile).ToArray();
     }
 }

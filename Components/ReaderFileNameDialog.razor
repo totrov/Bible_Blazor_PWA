@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Components.Web
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField @bind-Value="Name"
+                      Label="Название урока"
+                      Immediate="true"
+                      AutoFocus="true"
+                      OnKeyUp="OnKeyUp" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Не сохранять</MudButton>
+        <MudButton Color="Color.Primary" Disabled="@(!CanSave)" OnClick="Save">Сохранить</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    MudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public string Name { get; set; }
+
+    private bool CanSave => !string.IsNullOrWhiteSpace(Name);
+
+    private void OnKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && CanSave)
+            Save();
+    }
+
+    private void Save() => MudDialog.Close(DialogResult.Ok(Name.Trim()));
+
+    private void Cancel() => MudDialog.Cancel();
+}
