@@ -21,10 +21,7 @@
     internal string CardStyle { get => $"margin-top:{mediator.MarginTop};{mediator.Border};overflow-wrap: anywhere;"; }
 
     private int activeNumber = 0;
-    private bool _versesLoaded = false;
 
-
-    protected Dictionary<string, IEnumerable<BibleService.VersesView>> _versesViewsDictionary;
     protected int CurrentPopoverIndex { get; set; } = -1;
     private LessonElementMediator mediator;
 
@@ -33,7 +30,7 @@
     [Param]
     public InteractionPanel InteractionPanel { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         mediator = new();
         //mediator.MenuService = menu;
@@ -45,11 +42,9 @@
         parser.ParseTextLineWithBibleReferences(ElementData.Value);
         mediator.VersesProvider = new VersesProvider(parser.GetBibleReferences(), Bible);
         mediator.LessonElementTokens = parser.GetTokens();
-        Task versesLoadTask = mediator.VersesProvider.LoadVerses();
 
         mediator.DbParamFacade = dbParamFacade;
         mediator.DbFacade = db;
-        await versesLoadTask;
     }
 
 

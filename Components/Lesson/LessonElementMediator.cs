@@ -31,23 +31,7 @@ namespace BibleComponents
         internal LessonElementData ElementData { get; set; }
         internal VersesProvider VersesProvider { get; set; }
         internal LinkedList<LessonElementToken> LessonElementTokens { get; set; }
-        private DbParametersFacade dbParametersFacade;
-        internal DbParametersFacade DbParamFacade
-        {
-            get => dbParametersFacade;
-            set
-            {
-                dbParametersFacade = value;
-                value.OnChangeAsync += async (parameter, _) =>
-                {
-                    if (parameter == Bible_Blazer_PWA.Parameters.Parameters.StartVersesOnANewLine)
-                    {
-                        await VersesProvider.LoadVerses();
-                        StateHasChanged?.Invoke(typeof(LessonElementReferences));
-                    }
-                };
-            }
-        }
+        internal DbParametersFacade DbParamFacade { get; set; }
         internal DatabaseJSFacade DbFacade { get; set; }
         public bool IsOpen { get; set; } = true;
         internal bool RefsAreOpen { get; set; } = true;

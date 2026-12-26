@@ -16,7 +16,7 @@ namespace Bible_Blazer_PWA.Services.TextHandlers
         internal string GetHtmlFromVerses(IEnumerable<BibleService.Verse> verses, bool singleVerse, bool _startVersesOnANewLine)
         {
             var br = _startVersesOnANewLine ? "<br>" : "";
-            return verses.Select(v => HandleSingleVerse(v, singleVerse)).Aggregate((a, b) => { return $"{a}{br}{b}"; });
+            return string.Join(br, verses.Select(v => HandleSingleVerse(v, singleVerse)));
         }
 
         private string HandleSingleVerse(BibleService.Verse verse, bool singleVerse)

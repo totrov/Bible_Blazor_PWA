@@ -1,4 +1,5 @@
 ﻿using Bible_Blazer_PWA.DataBase;
+using Bible_Blazer_PWA.Parameters;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -6,11 +7,13 @@ namespace Bible_Blazer_PWA
 {
     internal class DataBaseBibleServiceFetchStrategy : IBibleServiceFetchStrategy
     {
-        private DatabaseJSFacade _db;
+        private readonly DatabaseJSFacade _db;
+        private readonly ParametersModel _parametersModel;
 
-        public DataBaseBibleServiceFetchStrategy(DatabaseJSFacade database)
+        public DataBaseBibleServiceFetchStrategy(DatabaseJSFacade database, ParametersModel parametersModel)
         {
             _db = database;
+            _parametersModel = parametersModel;
         }
         public async Task<int> GetBookIdByShortNameAsync(string bookShortName)
         {
@@ -24,9 +27,7 @@ namespace Bible_Blazer_PWA
         {
             TaskCompletionSource<IEnumerable<BibleService.Verse>> tcs = new TaskCompletionSource<IEnumerable<BibleService.Verse>>();
 
-            var dbFacade = new Parameters.DbParametersFacade(_db);
-            await dbFacade.Init();
-            string versesObjectStoreName = dbFacade.ParametersModel.Lang switch
+            string versesObjectStoreName = _parametersModel.Lang switch
             {
                 "1" => "verses_UA",
                 "2" => "verses_RO",

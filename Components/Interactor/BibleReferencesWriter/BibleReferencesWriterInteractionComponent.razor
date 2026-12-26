@@ -14,14 +14,13 @@
 <div style="@GetStyle">
     <MudContainer Class="px-3 py-3" id="bottomOverflowChackable">
         <MudText Style="@GetFontSizeStyle">
-            @if (InteractionModel.VersesProvider.VersesLoaded)
+            @if (Verses != null)
             {
                 bool isFirst = true;
-                string referenceKey = Reference.ToString();
 
                 if (ChapterReferences.Any())
                 {
-                    if (!InteractionModel.VersesProvider.VersesViewsDictionary[Reference.ToString()].Any())
+                    if (!Verses.Any())
                     {
                         foreach (BibleVersesReference chapterRef in ChapterReferences)
                         {
@@ -73,7 +72,7 @@
                     }
                 }
 
-                foreach (BibleService.VersesView view in InteractionModel.VersesProvider.VersesViewsDictionary[referenceKey])
+                foreach (BibleService.VersesView view in Verses)
                 {
                     @if (DbParametersFacade.ParametersModel.StartVersesOnANewLine == "True" && !isFirst)
                     {
@@ -97,29 +96,47 @@
     public BibleReference Reference { get; set; }
     public List<BibleVersesReference> ChapterReferences { get; set; }
     public Dictionary<int, IGrouping<int, SubheadingDTO>> Subheadings { get; set; }
+    private IEnumerable<BibleService.VersesView> Verses { get; set; }
+    private (object Model, string Lang, string StartVersesOnANewLine) loadedRequest;
 
     protected override async Task OnParametersSetAsync()
     {
-        base.OnParametersSet();
+        // Panel refreshes set the same parameters again; reload only when the result would differ.
+        var request = ((object)InteractionModel, parameters.Lang, parameters.StartVersesOnANewLine);
+        if (request == loadedRequest)
+            return;
+        loadedRequest = request;
+        Verses = null;
+        Subheadings = null;
+
         Reference = InteractionModel.VersesProvider.BibleReferences.ElementAt(InteractionModel.ReferenceNumber);
         ChapterReferences = Reference.References.Where(r => r.FromToVerses is null
             || !r.FromToVerses.Any()).ToList();
-        await InteractionModel.VersesProvider.VersesLoadTask;
-        if (!InteractionModel.VersesProvider.VersesViewsDictionary[Reference.ToString()].Any()
+        var verses = await InteractionModel.VersesProvider.GetVersesAsync(Reference);
+        if (request != loadedRequest)
+            return;
+        if (!verses.Any()
             && ChapterReferences.Count == 1 && ChapterReferences[0].ChapterTo is null)
         {
             BibleViewerInteractionModel.WithParameters<BibleViewerInteractionModel.BookChapter>
                 .ApplyToCurrentPanel(new(Reference.BookShortName, ChapterReferences[0].Chapter), InteractionModel);
+            return;
         }
         if (ChapterReferences.Any())
-            Subheadings = (await (await db.GetRangeFromObjectStoreByIndex<SubheadingDTO>(
-                "subheadings",
-                "bookChapter",
-                await Bible.GetBookIdByShortNameAsync(Reference.BookShortName),
-                ChapterReferences.Min(r => r.Chapter),
-                ChapterReferences.Max(r => r.ChapterTo.HasValue ? r.ChapterTo.Value : r.Chapter)
-                )).GetTaskCompletionSourceWrapper())
-                .GroupBy(s => s.Chapter).ToDictionary(g => g.Key);
+        {
+            var subheadings = (await (await db.GetRangeFromObjectStoreByIndex<SubheadingDTO>(
+                    "subheadings",
+                    "bookChapter",
+                    await Bible.GetBookIdByShortNameAsync(Reference.BookShortName),
+                    ChapterReferences.Min(r => r.Chapter),
+                    ChapterReferences.Max(r => r.ChapterTo.HasValue ? r.ChapterTo.Value : r.Chapter)
+                    )).GetTaskCompletionSourceWrapper())
+                    .GroupBy(s => s.Chapter).ToDictionary(g => g.Key);
+            if (request != loadedRequest)
+                return;
+            Subheadings = subheadings;
+        }
+        Verses = verses;
     }
 
     protected async override Task OnAfterRenderAsync(bool firstRender)

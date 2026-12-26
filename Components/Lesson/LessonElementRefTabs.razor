@@ -9,10 +9,10 @@
                 var bibleRefTextStyle = $"background-color:{Mediator.Parameters.BibleRefBgColor};font-size:{Mediator.Parameters.FontSize}px;color:{Mediator.Parameters.BibleRefFontColor};";
             }
             <MudText style="@bibleRefTextStyle">
-                @if (Mediator.VersesProvider.VersesLoaded)
+                @if (versesByReference.TryGetValue(reference, out var verses))
                 {
                     bool isFirst = true;
-                    foreach (BibleService.VersesView view in Mediator.VersesProvider.VersesViewsDictionary[reference.ToString()])
+                    foreach (BibleService.VersesView view in verses)
                     {
                         @if (Mediator.DbParamFacade.ParametersModel.StartVersesOnANewLine == "True" && !isFirst)
                         {
@@ -36,8 +36,15 @@
     [Parameter]
     public LessonElementMediator Mediator { get; set; }
     private MudTabs tabs;
+    private readonly Dictionary<BibleReference, IEnumerable<BibleService.VersesView>> versesByReference = new();
 
     private string VisibilityStyle { get => Mediator.RefsAreOpen ? "" : "display:none;"; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        foreach (BibleReference reference in Mediator.BibleReferences)
+            versesByReference[reference] = await Mediator.VersesProvider.GetVersesAsync(reference);
+    }
 
     protected override void OnAfterRender(bool firstRender)
     {

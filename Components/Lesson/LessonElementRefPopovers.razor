@@ -10,10 +10,10 @@
     <MudPopover Open="Mediator.CurrentPopoverIndex == referenceIndex" OverflowBehavior="OverflowBehavior.FlipNever" AnchorOrigin="Origin.TopCenter" TransformOrigin="Origin.TopCenter" Paper="false">
         <MudPaper Outlined="true" Class="px-3 py-3" style="@BibleRefTextStyle">
             <MudText Style="@FontSizeStyle">
-                @if (Mediator.VersesProvider.VersesLoaded)
+                @if (versesByReferenceIndex.TryGetValue(referenceIndex, out var verses))
                 {
                     bool isFirst = true;
-                    foreach (BibleService.VersesView view in Mediator.VersesProvider.VersesViewsDictionary[reference.ToString()])
+                    foreach (BibleService.VersesView view in verses)
                     {
                         @if (Mediator.DbParamFacade.ParametersModel.StartVersesOnANewLine == "True" && !isFirst)
                         {
@@ -47,8 +47,21 @@
     }
 
 
-    protected override async Task OnInitializedAsync()
+    private readonly Dictionary<int, IEnumerable<BibleService.VersesView>> versesByReferenceIndex = new();
+
+    protected override void OnInitialized()
     {
-        Mediator.StateHasChanged += type => { if (type == this.GetType()) StateHasChanged(); };
+        Mediator.StateHasChanged += async type => { if (type == this.GetType()) await ShowCurrentPopoverAsync(); };
+    }
+
+    private async Task ShowCurrentPopoverAsync()
+    {
+        StateHasChanged();
+        int index = Mediator.CurrentPopoverIndex;
+        if (index < 0)
+            return;
+
+        versesByReferenceIndex[index] = await Mediator.VersesProvider.GetVersesAsync(Mediator.BibleReferences.ElementAt(index));
+        StateHasChanged();
     }
 }

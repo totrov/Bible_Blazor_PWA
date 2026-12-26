@@ -71,7 +71,7 @@ namespace Bible_Blazer_PWA
         public bool IsLoaded { get { return _isLoaded; } }
         public void Init(DataBase.DatabaseJSFacade dataBase, ParametersModel parametersModel)
         {
-            _dataProvider = new DataBaseBibleServiceFetchStrategy(dataBase);
+            _dataProvider = new DataBaseBibleServiceFetchStrategy(dataBase, parametersModel);
             _isLoaded = true;
             _versesHandler = new VersesTextHandler(parametersModel.BibleRefVersesNumbersColor);
             _parametersModel = parametersModel;

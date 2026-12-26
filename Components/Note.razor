@@ -110,7 +110,6 @@
             parser.ParseTextLineWithBibleReferences(value);
             Tokens = parser.GetTokens();
             VersesProvider = new(parser.GetBibleReferences(), Bible);
-            VersesProvider.LoadVerses();
             model.SetValue(model => model.Value, value);
         }
     }
@@ -179,16 +178,11 @@
         model = new NoteModel(NoteDTO);
         model.OnPropertyChange += StateHasChanged;
         model.OnSave += async () => { await model.SaveToDbAsync(db); };
-    }
 
-    protected override async Task OnParametersSetAsync()
-    {
-        await base.OnParametersSetAsync();
         Parser parser = new(Corrector);
         parser.ParseTextLineWithBibleReferences(NoteDTO.Value);
         Tokens = parser.GetTokens();
         VersesProvider = new(parser.GetBibleReferences(), Bible);
-        await VersesProvider.LoadVerses();
     }
 
     private void HandleDragStart(dynamic args)
