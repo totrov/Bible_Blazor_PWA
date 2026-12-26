@@ -30,6 +30,30 @@ function checkOverflow(id) {
     return isOverflowing;
 }
 
+// Resolves to false when there is no new version; otherwise activates it and reloads the page.
+async function updateApp() {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) return false;
+
+    await registration.update();
+
+    const worker = registration.installing || registration.waiting;
+    if (!worker) return false;
+
+    await new Promise((resolve, reject) => {
+        const onStateChange = () => {
+            if (worker.state === 'installed') worker.postMessage('SKIP_WAITING');
+            else if (worker.state === 'activated') resolve();
+            else if (worker.state === 'redundant') reject(new Error('Service worker update failed'));
+        };
+        worker.addEventListener('statechange', onStateChange);
+        onStateChange();
+    });
+
+    location.reload();
+    return true;
+}
+
 function registerInteropObject(dotNetObjectReference) {
     window.interopObject = dotNetObjectReference;
 }

@@ -6,6 +6,8 @@
 
 @using Bible_Blazer_PWA.Parameters;
 @inject DbParametersFacade dbParamteres
+@inject IJSRuntime JSRuntime
+@inject ISnackbar Snackbar
 <div style="@GetStyle">
     <MudContainer>
         <InteractionLink OnClick="()=>SetupMenuInteractionModel.ApplyToCurrentPanel(InteractionModel)">
@@ -35,12 +37,37 @@
         <InteractionLink OnClick="()=>Setup_UploadDownloadInteractionModel.ApplyToCurrentPanel(InteractionModel)">
             Скачать / Загрузить
         </InteractionLink>
-        
+        <br />
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Primary"
+                   Class="my-3"
+                   StartIcon="@Icons.Material.Filled.SystemUpdateAlt"
+                   Disabled="@isUpdating"
+                   OnClick="UpdateApp">
+            Обновить приложение
+        </MudButton>
         <MudTextField @bind-Value="Password" Label="Пароль администратора" Variant="Variant.Text"></MudTextField>
     </MudContainer>
 </div>
 
 @code {
+    private bool isUpdating;
+
+    private async Task UpdateApp()
+    {
+        isUpdating = true;
+        try
+        {
+            if (!await JSRuntime.InvokeAsync<bool>("updateApp"))
+                Snackbar.Add("Установлена последняя версия", Severity.Info);
+        }
+        catch (JSException)
+        {
+            Snackbar.Add("Не удалось обновить приложение", Severity.Error);
+        }
+        isUpdating = false;
+    }
+
     private string _password;
     public string Password
     { 
