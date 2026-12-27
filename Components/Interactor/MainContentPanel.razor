@@ -1,4 +1,4 @@
-﻿@using Bible_Blazer_PWA.Components.Interactor.LessonUnits;
+﻿@using Bible_Blazer_PWA.Components.Interactor.LessonPlans;
 @using Bible_Blazer_PWA.Components.Interactor._SubComponents;
 @using static Bible_Blazer_PWA.Components.Interactor.Interaction;
 @inherits InteractionContainerComponent
@@ -58,6 +58,6 @@
     protected override void OnInitialized()
     {
         Interaction.SetMainContainer(this);
-        LessonUnitsInteractionModel.Apply(true);
+        PlanBlocksInteractionModel.Apply(true);
     }
 }

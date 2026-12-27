@@ -35,7 +35,7 @@ namespace Bible_Blazer_PWA.Components.Interactor.LessonsInUnit
 
                 yield return new BreadcrumbsFacade.BreadcrumbRecord
                 {
-                    Text = "Планы уроков",
+                    Text = "Планы уроков (старые)",
                     Action = () =>
                     {
                         LessonUnitsInteractionModel.ApplyToCurrentPanel(this);

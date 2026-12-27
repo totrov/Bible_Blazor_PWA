@@ -35,6 +35,7 @@ namespace Bible_Blazer_PWA
             builder.Services.AddSingleton(dbParametersFacade);
             builder.Services.AddScoped<HttpFacade>();
             builder.Services.AddScoped<LessonKeeper>();
+            builder.Services.AddScoped<LessonPlans>();
             builder.Services.AddSingleton<ImportExportService>();
             var jsInteropService = new JSInteropService();
             builder.Services.AddSingleton(jsInteropService);

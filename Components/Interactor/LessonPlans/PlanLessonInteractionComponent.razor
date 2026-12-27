@@ -1,0 +1,22 @@
+﻿@using BibleComponents
+
+@inherits InteractionComponentBase<PlanLessonInteractionModel>
+@inject Bible_Blazer_PWA.Services.LessonPlans Plans
+
+<div style="@GetStyle">
+    @if (lesson != null)
+    {
+        <SimpleLessonElementContainer ElementData="lesson" InteractionPanel="Interaction.GetInteractionPanel()"></SimpleLessonElementContainer>
+    }
+</div>
+
+@code {
+    private LessonElementData lesson;
+
+    protected override async Task OnInitializedAsync()
+    {
+        InteractionModel.OnRefreshNeeded += StateHasChanged;
+        var lessons = await Plans.GetLessonsAsync(InteractionModel.BlockId);
+        lesson = LessonElementData.CreateSimpleElement(lessons.First(l => l.Id == InteractionModel.LessonId).Text);
+    }
+}

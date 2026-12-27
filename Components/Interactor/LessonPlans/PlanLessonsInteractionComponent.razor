@@ -1,0 +1,58 @@
+﻿@using Bible_Blazer_PWA.Components.Interactor._SubComponents
+@using System.Text.RegularExpressions
+@using static Bible_Blazer_PWA.Components.Interactor.LessonPlans.PlanLessonInteractionModel
+
+@inherits InteractionComponentBase<PlanLessonsInteractionModel>
+@inject Bible_Blazer_PWA.Services.LessonPlans Plans
+
+<div style="@GetStyle">
+    <MudContainer Class="px-3 py-3">
+        @if (lessons != null)
+        {
+            string section = null;
+            foreach (var lesson in lessons)
+            {
+                if (lesson.Section != section)
+                {
+                    section = lesson.Section;
+                    if (section is null)
+                    {
+                        <MudDivider Class="my-2" />
+                    }
+                    else
+                    {
+                        @* Not "section": the content is rendered after the loop has moved on. *@
+                        <MudText Typo="Typo.subtitle2" Class="mt-3">@AddSpaces(lesson.Section)</MudText>
+                    }
+                }
+                <InteractionLink OnClick="@(() => PlanLessonInteractionModel.WithParameters<SelectedLesson>
+                    .ApplyToCurrentPanel(new(InteractionModel.BlockId, InteractionModel.BlockTitle, lesson.Id, AddSpaces($"{lesson.Section} {lesson.Title}".Trim())), InteractionModel))">@lesson.Position. @AddSpaces(lesson.Title)</InteractionLink>
+                <br />
+            }
+        }
+        else if (failed)
+        {
+            <MudAlert Severity="Severity.Warning">Не удалось загрузить уроки. Проверьте интернет и откройте программу снова.</MudAlert>
+        }
+    </MudContainer>
+</div>
+
+@code {
+    private List<Bible_Blazer_PWA.Services.LessonPlans.Lesson> lessons;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            lessons = await Plans.GetLessonsAsync(InteractionModel.BlockId);
+        }
+        catch (HttpRequestException)
+        {
+            failed = true;
+        }
+    }
+
+    // The titles have no spaces after commas and would not wrap on a phone.
+    private static string AddSpaces(string title) => Regex.Replace(title, ",(?=[а-яА-Яa-zA-Z])", ", ");
+}

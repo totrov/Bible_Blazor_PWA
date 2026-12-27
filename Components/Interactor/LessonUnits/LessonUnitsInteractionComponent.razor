@@ -11,16 +11,9 @@
 
 <div style="@GetStyle">
     <MudContainer Class="px-3 py-3">
-        @if (dbParametersFacade.ParametersModel.ToolsBg.ToUpper().TrimEnd('F') == "#594AE2")
-        {
-            <MudAlert Severity="Severity.Error">Программа обновилась. 
-                Пожалуйста, выберите основной цвет.
-                Чтобы сделать это, откройте меню - это кнопка, которая выглядит так: <img src="/Assets/menu.png" />. Затем НАСТРОЙКИ, затем ЦВЕТА.</MudAlert>
-        }
-
         @if (LastUpdateDate != DateTime.MinValue)
         {
-            <MudAlert Severity="Severity.Info">Планы уроков от @leesonKeeper.LastUpdate.ToString("dd.MM.yyyy")</MudAlert>
+            <MudAlert Severity="Severity.Info">Планы уроков (старые) от @leesonKeeper.LastUpdate.ToString("dd.MM.yyyy")</MudAlert>
         }
 
         @if (LessonUnits != null && parameters.AdminMode)
@@ -47,7 +40,6 @@
             new BlockNameComparer());
         LastUpdateDate = leesonKeeper.LastUpdate;
         leesonKeeper.LastUpdateDateChanged += LastUpdateDateChangedHandler;
-        dbParametersFacade.OnChange += ParametersChangedHandler;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -65,16 +57,9 @@
         StateHasChanged();
     }
 
-    protected void ParametersChangedHandler(Parameters.Parameters parameter, string value)
-    {
-        if (parameter == Parameters.Parameters.ToolsBg)
-            StateHasChanged();
-    }
-
     void IDisposable.Dispose()
     {
         leesonKeeper.LastUpdateDateChanged -= LastUpdateDateChangedHandler;
-        dbParametersFacade.OnChange -= ParametersChangedHandler;
     }
 
     class BlockNameComparer : LessonDS.BlockNameComparer, IComparer<LessonUnit>

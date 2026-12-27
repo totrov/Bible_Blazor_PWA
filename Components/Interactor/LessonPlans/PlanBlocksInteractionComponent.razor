@@ -1,0 +1,62 @@
+﻿@using Bible_Blazer_PWA.Components.Interactor._SubComponents
+@using static Bible_Blazer_PWA.Components.Interactor.LessonPlans.PlanLessonsInteractionModel
+
+@inherits InteractionComponentBase<PlanBlocksInteractionModel>
+@inject Bible_Blazer_PWA.Services.LessonPlans Plans
+@implements IDisposable
+
+<div style="@GetStyle">
+    <MudContainer Class="px-3 py-3">
+        @if (dbParametersFacade.ParametersModel.ToolsBg.ToUpper().TrimEnd('F') == "#594AE2")
+        {
+            <MudAlert Severity="Severity.Error">Программа обновилась. 
+                Пожалуйста, выберите основной цвет.
+                Чтобы сделать это, откройте меню - это кнопка, которая выглядит так: <img src="/Assets/menu.png" />. Затем НАСТРОЙКИ, затем ЦВЕТА.</MudAlert>
+        }
+
+        @if (index != null)
+        {
+            <MudAlert Severity="Severity.Info">Планы уроков от @index.Date.ToString("dd.MM.yyyy")</MudAlert>
+            foreach (var block in index.Blocks)
+            {
+                <InteractionLink OnClick="@(() => PlanLessonsInteractionModel.WithParameters<SelectedBlock>
+                    .ApplyToCurrentPanel(new(block.Id, block.Title), InteractionModel))">@block.Title</InteractionLink>
+                <br />
+            }
+        }
+        else if (failed)
+        {
+            <MudAlert Severity="Severity.Warning">Не удалось загрузить планы уроков. Проверьте интернет и откройте программу снова.</MudAlert>
+        }
+    </MudContainer>
+</div>
+
+@code {
+    private Bible_Blazer_PWA.Services.LessonPlans.PlansIndex index;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        dbParametersFacade.OnChange += ParametersChangedHandler;
+        try
+        {
+            index = await Plans.GetIndexAsync();
+        }
+        catch (HttpRequestException)
+        {
+            failed = true;
+        }
+    }
+
+    private void ParametersChangedHandler(Parameters.Parameters parameter, string value)
+    {
+        if (parameter == Parameters.Parameters.ToolsBg)
+            StateHasChanged();
+    }
+
+    void IDisposable.Dispose()
+    {
+        dbParametersFacade.OnChange -= ParametersChangedHandler;
+        Interaction.OnResize -= ResizeHandler;
+    }
+}
