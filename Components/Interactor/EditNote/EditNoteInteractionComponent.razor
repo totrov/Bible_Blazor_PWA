@@ -45,12 +45,12 @@
     public void UpdateMainColor(MudColor value)
     {
         _mainColor = value;
-        note.SetValue(note => note.MainColor, value.ToString());
+        note.SetValue(note => note.MainColor, value.Value);
     }
 
     public void UpdateTextColor(MudColor value)
     {
         _textColor = value;
-        note.SetValue(note => note.TextColor, value.ToString());
+        note.SetValue(note => note.TextColor, value.Value);
     }
 }

@@ -37,8 +37,9 @@ namespace Bible_Blazer_PWA.Facades
 
         public async Task<(Stream, DateTime)> GetStreamByLessonNameAsync(string lessonName)
         {
-            return (await GetOnlineFirst(
-                async (url) => await client.GetStreamAsync(url),
+            // Buffered: network streams do not support the synchronous reads of the document readers.
+            return (await GetOnlineFirst<Stream>(
+                async (url) => new MemoryStream(await client.GetByteArrayAsync(url)),
                 online => LessonLoadConfig.GetUrlByLessonName(lessonName, online)
                 ), await GetVersionDateAsync());
         }

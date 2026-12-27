@@ -1,0 +1,30 @@
+@using Bible_Blazer_PWA.Parameters
+@inject DbParametersFacade DbParameters
+@implements IDisposable
+
+@* The only theme provider of the application: it also hosts the popovers, and MudBlazor throws on a second one. *@
+<MudThemeProvider Theme="theme" />
+
+@code {
+    private readonly MudTheme theme = new MudTheme();
+
+    protected override void OnInitialized()
+    {
+        SetMainColor(DbParameters.ParametersModel.ToolsBg);
+        DbParameters.OnChange += ParametersChangedHandler;
+    }
+
+    private void ParametersChangedHandler(Parameters parameter, string value)
+    {
+        if (parameter == Parameters.ToolsBg)
+        {
+            SetMainColor(value);
+            StateHasChanged();
+        }
+    }
+
+    private void SetMainColor(string color) =>
+        theme.Palette.Primary = theme.Palette.Info = theme.Palette.InfoDarken = color;
+
+    public void Dispose() => DbParameters.OnChange -= ParametersChangedHandler;
+}

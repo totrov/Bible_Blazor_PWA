@@ -11,8 +11,10 @@ self.addEventListener('message', event => {
 });
 
 const cacheNamePrefix = 'offline-cache-';
+// Left by the .NET 6 runtime, which cached its files on its own. Newer runtimes never clean it up.
+const legacyRuntimeCachePrefix = 'blazor-resources-';
 const cacheName = `${cacheNamePrefix}${self.assetsManifest.version}`;
-const offlineAssetsInclude = [/\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.docx$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/ ];
+const offlineAssetsInclude = [/\.dll$/, /\.pdb$/, /\.wasm/, /\.html/, /\.js$/, /\.json$/, /\.docx$/, /\.css$/, /\.woff$/, /\.png$/, /\.jpe?g$/, /\.gif$/, /\.ico$/, /\.dat$/ ];
 const offlineAssetsExclude = [/^service-worker\.js$/];
 
 async function onInstall(event) {
@@ -32,7 +34,8 @@ async function onActivate(event) {
     // Delete unused caches
     const cacheKeys = await caches.keys();
     await Promise.all(cacheKeys
-        .filter(key => key.startsWith(cacheNamePrefix) && key !== cacheName)
+        .filter(key => (key.startsWith(cacheNamePrefix) && key !== cacheName)
+            || key.startsWith(legacyRuntimeCachePrefix))
         .map(key => caches.delete(key)));
 }
 
