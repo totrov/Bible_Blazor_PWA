@@ -414,3 +414,48 @@ button:focus:not(:focus-visible) {
     overflow-wrap: anywhere;
     white-space: normal;
 }
+
+.lesson-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+    .lesson-nav button {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        padding: 10px 12px;
+        border: 1px solid var(--app-tint-strong);
+        border-radius: 10px;
+        background-color: var(--app-tint-1);
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .lesson-nav button:active {
+            background-color: var(--app-tint-strong);
+        }
+
+    .lesson-nav .lesson-nav-next {
+        grid-column: 2;
+        text-align: right;
+    }
+
+.lesson-nav-direction {
+    display: block;
+    color: var(--app-link);
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.lesson-nav-title {
+    display: block;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+    color: #4d5859;
+    font-size: 13px;
+    line-height: 18px;
+}

@@ -1,22 +1,75 @@
 ﻿@using BibleComponents
+@using static Bible_Blazer_PWA.Components.Interactor.LessonPlans.PlanLessonInteractionModel
+@using Lesson = Bible_Blazer_PWA.Services.LessonPlans.Lesson
 
 @inherits InteractionComponentBase<PlanLessonInteractionModel>
 @inject Bible_Blazer_PWA.Services.LessonPlans Plans
+@inject IJSRuntime JS
 
-<div style="@GetStyle">
+@* The key makes the side panel start a new lesson from the top. *@
+<div style="@GetStyle" @key="InteractionModel">
     @if (lesson != null)
     {
         <SimpleLessonElementContainer ElementData="lesson" InteractionPanel="Interaction.GetInteractionPanel()"></SimpleLessonElementContainer>
+        <nav class="lesson-nav" aria-label="Другие уроки">
+            @if (previous != null)
+            {
+                <button type="button" class="lesson-nav-previous" @onclick="() => Open(previous)">
+                    <span class="lesson-nav-direction">‹ Предыдущий</span>
+                    <span class="lesson-nav-title">@GetTitle(previous)</span>
+                </button>
+            }
+            @if (next != null)
+            {
+                <button type="button" class="lesson-nav-next" @onclick="() => Open(next)">
+                    <span class="lesson-nav-direction">Следующий ›</span>
+                    <span class="lesson-nav-title">@GetTitle(next)</span>
+                </button>
+            }
+        </nav>
     }
 </div>
 
 @code {
+    private PlanLessonInteractionModel loadedModel;
     private LessonElementData lesson;
+    private Lesson current;
+    private Lesson previous;
+    private Lesson next;
+    private bool scrollToTop;
 
-    protected override async Task OnInitializedAsync()
+    // Not OnInitialized: the bottom panel passes the next lesson to the same component.
+    protected override async Task OnParametersSetAsync()
     {
-        InteractionModel.OnRefreshNeeded += StateHasChanged;
-        var lessons = await Plans.GetLessonsAsync(InteractionModel.BlockId);
-        lesson = LessonElementData.CreateSimpleElement(lessons.First(l => l.Id == InteractionModel.LessonId).Text);
+        var model = InteractionModel;
+        if (model == loadedModel)
+            return;
+        loadedModel = model;
+        lesson = null;
+        model.OnRefreshNeeded += StateHasChanged;
+
+        var lessons = await Plans.GetLessonsAsync(model.BlockId);
+        if (model != loadedModel)
+            return;
+        int index = lessons.FindIndex(l => l.Id == model.LessonId);
+        current = lessons[index];
+        previous = index > 0 ? lessons[index - 1] : null;
+        next = index < lessons.Count - 1 ? lessons[index + 1] : null;
+        lesson = LessonElementData.CreateSimpleElement(current.Text);
+        scrollToTop = model.IsMainContent;
     }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (scrollToTop)
+        {
+            scrollToTop = false;
+            await JS.InvokeVoidAsync("scrollTo", 0, 0);
+        }
+    }
+
+    private string GetTitle(Lesson other) => other.Section == current.Section ? other.DisplayTitle : other.FullTitle;
+
+    private void Open(Lesson other) => PlanLessonInteractionModel.WithParameters<SelectedLesson>
+        .ApplyToCurrentPanel(new(InteractionModel.BlockId, InteractionModel.BlockTitle, other.Id, other.FullTitle), InteractionModel);
 }

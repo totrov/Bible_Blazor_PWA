@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace Bible_Blazer_PWA.Services
@@ -59,6 +60,14 @@ namespace Bible_Blazer_PWA.Services
             public string Section { get; set; }
             public string Title { get; set; }
             public string Text { get; set; }
+
+            public string DisplaySection => AddSpaces(Section);
+            public string DisplayTitle => AddSpaces(Title);
+            public string FullTitle => AddSpaces($"{Section} {Title}".Trim());
+
+            // The titles have no spaces after commas and would not wrap on a phone.
+            private static string AddSpaces(string title) =>
+                title is null ? null : Regex.Replace(title, ",(?=[а-яА-Яa-zA-Z])", ", ");
         }
     }
 }

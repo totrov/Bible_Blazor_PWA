@@ -1,5 +1,4 @@
 ﻿@using Bible_Blazer_PWA.Components.Interactor._SubComponents
-@using System.Text.RegularExpressions
 @using static Bible_Blazer_PWA.Components.Interactor.LessonPlans.PlanLessonInteractionModel
 
 @inherits InteractionComponentBase<PlanLessonsInteractionModel>
@@ -22,11 +21,11 @@
                     else
                     {
                         @* Not "section": the content is rendered after the loop has moved on. *@
-                        <MudText Typo="Typo.subtitle2" Class="mt-3">@AddSpaces(lesson.Section)</MudText>
+                        <MudText Typo="Typo.subtitle2" Class="mt-3">@lesson.DisplaySection</MudText>
                     }
                 }
                 <InteractionLink OnClick="@(() => PlanLessonInteractionModel.WithParameters<SelectedLesson>
-                    .ApplyToCurrentPanel(new(InteractionModel.BlockId, InteractionModel.BlockTitle, lesson.Id, AddSpaces($"{lesson.Section} {lesson.Title}".Trim())), InteractionModel))">@lesson.Position. @AddSpaces(lesson.Title)</InteractionLink>
+                    .ApplyToCurrentPanel(new(InteractionModel.BlockId, InteractionModel.BlockTitle, lesson.Id, lesson.FullTitle), InteractionModel))">@lesson.Position. @lesson.DisplayTitle</InteractionLink>
                 <br />
             }
         }
@@ -52,7 +51,4 @@
             failed = true;
         }
     }
-
-    // The titles have no spaces after commas and would not wrap on a phone.
-    private static string AddSpaces(string title) => Regex.Replace(title, ",(?=[а-яА-Яa-zA-Z])", ", ");
 }
