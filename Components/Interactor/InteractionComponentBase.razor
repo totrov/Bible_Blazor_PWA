@@ -1,7 +1,6 @@
 ﻿@typeparam TInteractionModel 
 @inject Bible_Blazer_PWA.Parameters.DbParametersFacade DbParamFacade
 @inject Bible_Blazer_PWA.DataBase.DatabaseJSFacade DataBase;
-@implements IDisposable
 
 @code {
     [Parameter]
@@ -15,8 +14,6 @@
     protected Bible_Blazer_PWA.DataBase.DatabaseJSFacade db => DataBase;
     #endregion
 
-    public string SizePct { get; set; }
-
     #region Style
 
     public virtual string GetStyle
@@ -29,30 +26,9 @@
 
     public virtual string GetFontSizeStyle        { get => $"font-size:{parameters.FontSize}px;"; }
     public         string GetBackgroundColorStyle { get => $"background-color:{((IInteractionModel)InteractionModel).Background};"; }
-    public virtual string GetPanelRelatedStyle    { get => ((IInteractionModel)InteractionModel).IsMainContent ? "" : $"height:{SizePct};overflow-y:scroll;overflow-x:hidden;"; }
+    public virtual string GetPanelRelatedStyle    { get => ((IInteractionModel)InteractionModel).IsMainContent ? "" : "flex:1 1 0;min-height:0;overflow-y:scroll;overflow-x:hidden;"; }
     public virtual string GetFontColorStyle       { get => $"color:{parameters.BibleRefFontColor};"; }
     public virtual string GetBorderStyle          { get => $"border:none;"; }
 
     #endregion
-
-    protected virtual void ResizeHandler(int size)
-    {
-        SizePct =
-                (Interaction.GetConfig().SizeMap[size][1]
-                - Interaction.GetConfig().SizeMap[size][0] * 48 / 39)
-            .ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "%";
-    }
-
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        var model = (IInteractionModel)InteractionModel;
-        Interaction.OnResize += ResizeHandler;
-        InteractionPanel?.OnChildInitialized();
-    }
-
-    void IDisposable.Dispose()
-    {
-        Interaction.OnResize -= ResizeHandler;
-    }
 }

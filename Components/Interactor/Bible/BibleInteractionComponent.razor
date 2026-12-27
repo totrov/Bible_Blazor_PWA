@@ -6,15 +6,19 @@
 @inherits InteractionComponentBase<BibleInteractionModel>
 
 
-@if (Books != null)
+@if (sections != null)
 {
     <div style="@GetStyle">
         <MudContainer Class="px-3 py-3">
-            @foreach (BibleBookDTO book in Books)
+            @foreach (var section in sections)
             {
-                <InteractionLink HtmlColor="@book.Color" OnClick="()=>BibleChaptersInteractionModel.WithParameters<BibleBookShortName>.ApplyToCurrentPanel(new(book.ShortName), InteractionModel)">
-                    @book.ShortName
-                </InteractionLink>
+                <div class="bible-books-title">@section.Title</div>
+                <div class="bible-books">
+                    @foreach (BibleBookDTO book in section.Books)
+                    {
+                        <InteractionLink Class="bible-book" HtmlColor="@section.TextColor" HtmlBackground="@section.Background" OnClick="()=>BibleChaptersInteractionModel.WithParameters<BibleBookShortName>.ApplyToCurrentPanel(new(book.ShortName), InteractionModel)">@book.ShortName</InteractionLink>
+                    }
+                </div>
             }
         </MudContainer>
     </div>
@@ -22,7 +26,7 @@
 
 @code {
 
-    IEnumerable<BibleBookDTO> Books { get; set; }
+    private IReadOnlyList<BibleBookSection> sections;
     protected async override Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
@@ -33,6 +37,6 @@
             "2" => "books_RO",
             _ => "books"
         };
-        Books = await (await db.GetAllFromObjectStore<BibleBookDTO>(booksObjectStoreName)).GetTaskCompletionSourceWrapper();
+        sections = BibleBookSection.Split(await (await db.GetAllFromObjectStore<BibleBookDTO>(booksObjectStoreName)).GetTaskCompletionSourceWrapper());
     }
 }

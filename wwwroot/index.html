@@ -15,6 +15,7 @@
     <script src="js/jquery-3.5.1.min.js"></script>
     <script type="text/javascript" src="js/database.js"></script>
     <script type="text/javascript" src="js/MyUtils.js"></script>
+    <script type="text/javascript" src="js/sidePanel.js"></script>
 
     <style>
         #tooltip {
@@ -54,7 +55,13 @@
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
     <script src="js/MudBlazor.min.js"></script>
-    <script>navigator.serviceWorker.register('service-worker.js');</script>
+    <script>
+        // Off on localhost: it does nothing there, but the Visual Studio debugger attaches to it and the next start hangs.
+        if (location.hostname === 'localhost')
+            navigator.serviceWorker.getRegistrations().then(all => all.forEach(registration => registration.unregister()));
+        else
+            navigator.serviceWorker.register('service-worker.js');
+    </script>
 </body>
 
 </html>

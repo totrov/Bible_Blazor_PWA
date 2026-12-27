@@ -2,16 +2,23 @@
 
 @if (_items != null)
 {
-    <div style="@BackgroundStyle">
-        <MudContainer Style="padding:0;">
-            <MudBreadcrumbs Items="_items" Separator=">" Style="@Style">
-                <ItemTemplate Context="item">
-                    <MudIconButton OnClick="BreadcrumbsFacade.GetAction(item.Href)" Icon="@item.Icon">@item.Text</MudIconButton>
-                </ItemTemplate>
-            </MudBreadcrumbs>
-            <MudDivider />
-        </MudContainer>
-    </div>
+    <nav class="crumbs" aria-label="Путь" style="background-color:@BreadcrumbsFacade.Background;">
+        <div class="crumbs-clip">
+            <div class="crumbs-line">
+                @if (_items.Count > 1)
+                {
+                    <div class="crumbs-path">
+                        @foreach (var item in _items.SkipLast(1))
+                        {
+                            <div class="crumb @(item.Icon != null ? "crumb-icon" : null)">@Crumb(item)</div>
+                        }
+                    </div>
+                }
+                <div class="crumb crumb-current">@Crumb(_items[^1])</div>
+            </div>
+        </div>
+        <MudDivider />
+    </nav>
 }
 
 @code {
@@ -19,14 +26,14 @@
     public BreadcrumbsFacade BreadcrumbsFacade { get; set; }
     private List<BreadcrumbItem> _items;
     protected Parameters.ParametersModel parameters => DbParamFacade.ParametersModel;
-    public string Style { get; set; }
-    public string BackgroundStyle { get; set; }
+
+    private RenderFragment Crumb(BreadcrumbItem item) =>
+        @<button type="button" title="@item.Text" @onclick="BreadcrumbsFacade.GetAction(item.Href)">@if (item.Icon != null) {<MudIcon Icon="@item.Icon" />} else {@item.Text}</button>;
+
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
         _items = BreadcrumbsFacade.GetBreadcrumbs();
         BreadcrumbsFacade.OnUpdateRequired += StateHasChanged;
-        BackgroundStyle = $"background-color:{BreadcrumbsFacade.Background};";
-        Style = BackgroundStyle += "padding:0 1rem;";
     }
 }

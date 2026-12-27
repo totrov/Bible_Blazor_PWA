@@ -1,4 +1,4 @@
-﻿using MudBlazor.Utilities;
+﻿using Bible_Blazer_PWA.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -18,7 +18,6 @@ namespace Bible_Blazer_PWA.Parameters
 
         Dictionary<int, Dictionary<LevelSpecificParametersGroup, Parameters>> parametersGroupToParameterMappingPerLevel;
         Dictionary<Parameters, (int, LevelSpecificParametersGroup)> parameterToLevelAndParametersGroupMapping;
-        Dictionary<string, string[]> colorsCache;
 
         private readonly DbParametersFacade dbParametersFacade;
         private const int levelCount = 3;
@@ -49,30 +48,13 @@ namespace Bible_Blazer_PWA.Parameters
         {
             if (parameter == LevelSpecificParametersGroup.BackgroundColor || parameter == LevelSpecificParametersGroup.BodyBackgroundColor)
             {
-                string color = dbParametersFacade.ParametersModel.ToolsBg;
-                if (color != null)
-                {
-                    if (!colorsCache.ContainsKey(color))
-                    {
-                        var originalColor = new MudColor(color);
-                        var part = (1 - originalColor.L) / 100.0;
-
-                        colorsCache.Add(color, new[] {
-                            new MudColor(originalColor.H, originalColor.S, originalColor.L + part * 91, 1.0).Value,
-                            new MudColor(originalColor.H, originalColor.S, originalColor.L + part * 96, 1.0).Value,
-                            new MudColor(originalColor.H, originalColor.S, originalColor.L + part * 100, 1.0).Value
-                        });
-                    }
-                    return colorsCache[color][level - 1];
-                }                
+                return ColorScheme.Tint(level);
             }
             return valuesPerLevel[level][parameter];
         }
 
         private void InitDictionaries()
         {
-            colorsCache = new();
-
             valuesPerLevel = new();
             for (int level = 1; level <= levelCount; level++)
             {

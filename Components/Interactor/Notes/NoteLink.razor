@@ -8,7 +8,7 @@
 @if (NoteDTO != null && InteractionModel != null)
 {
     Dictionary<NoteDTO.NoteType, string> colors = new() {
-        { NoteDTO.NoteType.Regular, $"{DbParametersFacade.ParametersModel.ToolsBg}22;" },
+        { NoteDTO.NoteType.Regular, "var(--app-tint-1);" },
         { NoteDTO.NoteType.Attention, "#FF408122" },
         { NoteDTO.NoteType .Question, "#00C85322"} };
     var style = $"background-color:{colors[NoteDTO.Type]};padding: 0 10px;";
@@ -21,7 +21,7 @@
             else
             {
                 @NoteDTO.Value.Substring(0, MaxChars)
-                var style = $"color: {DbParametersFacade.ParametersModel.ToolsBg}";
+                var style = "color: var(--app-link)";
                 <i><a href="" style="@style" @onclick="ShowFullText" @onclick:preventDefault>далее</a></i>
             }
             <InteractionLink OnClick="() => LessonInteractionModel.WithParameters<UnitIdLessonIdElementId>.ApplyToOppositePanel

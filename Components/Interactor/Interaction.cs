@@ -16,9 +16,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
         public static event Action OnSideModelChanged;
         private void SideModelChanged() => OnSideModelChanged?.Invoke();
 
-        public static event Action<int> OnResize;
-        private static void Resize(int size) => OnResize?.Invoke(size);
-
         public static event Action OnTurnOver;
         public static void TurnOver() => OnTurnOver?.Invoke();
 
@@ -31,18 +28,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
         #endregion
 
         #region Public Methods
-        public static void Enlarge(InteractionPanelMenu menu, int sizePoints)
-        {
-            Instance.SideContainer.Size = Instance.SideContainer.Size + sizePoints;
-            Resize(Instance.SideContainer.Size);
-        }
-
-        public static void Shrink(InteractionPanelMenu menu, int sizePoints)
-        {
-            Instance.SideContainer.Size = Instance.SideContainer.Size - sizePoints;
-            Resize(Instance.SideContainer.Size);
-        }
-
         public static MenuService GetMenuService()
         {
             return Instance.Menu;
@@ -52,7 +37,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
             return Instance.DbParameters.ParametersModel;
         }
 
-        public static InteractionConfig GetConfig() => Instance.Config;
         public static void SetMainContainer(MainContentPanel mainContainer) { Instance.MainContainer = mainContainer; }
 
         #endregion
@@ -64,7 +48,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
             Menu = new MenuService();
             this.DbParameters = DbParameters;
             Instance = this;
-            Config = new();
             transitions = new();
             IEnumerable<Type> transitionTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .SelectMany(assembly => assembly.GetTypes()).Where(
@@ -80,7 +63,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
                 }
                 transitions[modelType].Add(transitionType);
             }
-            sideContainer.ChildInitialized += () => Resize(sideContainer.Size);
             sideContainer.SetInteractionModel(null, false);
         }
         #endregion
@@ -92,7 +74,6 @@ namespace Bible_Blazer_PWA.Components.Interactor
         private MainContentPanel MainContainer;
         private bool MainContainerToggle;
         private static Interaction Instance;
-        private InteractionConfig Config;
         private MenuService Menu;
         private DbParametersFacade DbParameters;
         private IInteractionModel CurrentSideModel

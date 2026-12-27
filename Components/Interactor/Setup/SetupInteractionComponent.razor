@@ -10,18 +10,12 @@
 @inject ISnackbar Snackbar
 <div style="@GetStyle">
     <MudContainer>
+        @* The panel shows all its buttons while this setting is off, see InteractionPanelMenu.
         <InteractionLink OnClick="()=>SetupMenuInteractionModel.ApplyToCurrentPanel(InteractionModel)">
             Меню
         </InteractionLink>
         <br />
-        <InteractionLink OnClick="()=>SetupIndentationInteractionModel.ApplyToCurrentPanel(InteractionModel)">
-            Отступы
-        </InteractionLink>
-        <br />
-        <InteractionLink OnClick="()=>SetupFontsInteractionModel.ApplyToCurrentPanel(InteractionModel)">
-            Шрифты
-        </InteractionLink>
-        <br />
+        *@
         <InteractionLink OnClick="()=>SetupColorsInteractionModel.ApplyToCurrentPanel(InteractionModel)">
             Цвета
         </InteractionLink>
@@ -34,10 +28,22 @@
             Язык
         </InteractionLink>
         <br />
-        <InteractionLink OnClick="()=>Setup_UploadDownloadInteractionModel.ApplyToCurrentPanel(InteractionModel)">
-            Скачать / Загрузить
-        </InteractionLink>
-        <br />
+        @if (parameters.AdminMode)
+        {
+            @* The first two are for the old lessons only, the simplified lesson ignores them. *@
+            <InteractionLink OnClick="()=>SetupIndentationInteractionModel.ApplyToCurrentPanel(InteractionModel)">
+                Отступы
+            </InteractionLink>
+            <br />
+            <InteractionLink OnClick="()=>SetupFontsInteractionModel.ApplyToCurrentPanel(InteractionModel)">
+                Шрифты
+            </InteractionLink>
+            <br />
+            <InteractionLink OnClick="()=>Setup_UploadDownloadInteractionModel.ApplyToCurrentPanel(InteractionModel)">
+                Скачать / Загрузить
+            </InteractionLink>
+            <br />
+        }
         <MudButton Variant="Variant.Outlined"
                    Color="Color.Primary"
                    Class="my-3"

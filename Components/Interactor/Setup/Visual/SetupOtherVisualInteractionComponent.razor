@@ -9,12 +9,16 @@
         <MudSwitch @bind-Checked="@dbParamteres.ParametersModel.StartVersesOnANewLine"
                    Converter="@(new RegularStringToBoolConverter())"
                    Color="Color.Primary">Стихи с новой строки</MudSwitch>
-        <br />
+        @if (parameters.AdminMode)
+        {
+            @* For the old lessons only, the simplified lesson ignores them. *@
+            <br />
 
-        <MudSwitch @bind-Checked="@dbParamteres.ParametersModel.HideBlocksBorders" Color="Color.Primary" Converter="@(new RegularStringToBoolConverter())">Скрывать границы блоков</MudSwitch>
-        <br />
+            <MudSwitch @bind-Checked="@dbParamteres.ParametersModel.HideBlocksBorders" Color="Color.Primary" Converter="@(new RegularStringToBoolConverter())">Скрывать границы блоков</MudSwitch>
+            <br />
 
-        <MudSwitch @bind-Checked="@dbParamteres.ParametersModel.BibleTextAtTheBottom" Color="Color.Primary" Converter="@(new RegularStringToBoolConverter())">Места Писания в нижней панели</MudSwitch>
+            <MudSwitch @bind-Checked="@dbParamteres.ParametersModel.BibleTextAtTheBottom" Color="Color.Primary" Converter="@(new RegularStringToBoolConverter())">Места Писания в нижней панели</MudSwitch>
+        }
     </MudContainer>
 </div>
 

@@ -4,44 +4,24 @@
 
 @{
     var style = InteractionModel != null
-        ? $"background-color:{DbParameters.ParametersModel.ToolsBg}; color:white; height:{PctSize}!important; transition:height 0.3s;"
-        : $"background-color:{DbParameters.ParametersModel.ToolsBg}; color:white; height:35px!important";
+        ? "background-color:var(--app-main); color:var(--app-on-main);"
+        : "background-color:var(--app-main); color:var(--app-on-main); height:35px!important";
 }
-<MudToolBar Style="@style">
+<MudToolBar Style="@style" Class="@(InteractionModel != null ? "side-panel-bar" : null)">
     @if (InteractionModel != null)
     {
-        var flags = Enum.Parse<InteractionButtons>(DbParameters.ParametersModel.InteractionButtonsFlags);
-        var needSpacer = false;
+        // The setting of the buttons is off for now, and a button hidden earlier could not be returned.
+        //var flags = Enum.Parse<InteractionButtons>(DbParameters.ParametersModel.InteractionButtonsFlags);
+        var flags = InteractionButtons.Back | InteractionButtons.Forward | InteractionButtons.TurnOver;
         if ((flags & InteractionButtons.Back) == InteractionButtons.Back)
         {
-            needSpacer = true;
             <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@Icons.Material.Filled.ArrowBack" Disabled="!HasPrevious" OnClick="Interaction.GoToPrevious" />
         }
         if ((flags & InteractionButtons.Forward) == InteractionButtons.Forward)
         {
-            needSpacer = true;
             <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@Icons.Material.Filled.ArrowForward" Disabled="!HasNext" OnClick="Interaction.GoToNext" />
         }
-        if (needSpacer)
-        {
-            <MudSpacer />
-        }
-        if ((flags & InteractionButtons.ExpandLessDouble) == InteractionButtons.ExpandLessDouble)
-        {
-            <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@UnfoldLessDouble" OnClick="() => Interaction.Shrink(this, 2)" />
-        }
-        if ((flags & InteractionButtons.ExpandMoreDouble) == InteractionButtons.ExpandMoreDouble)
-        {
-            <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@UnfoldMoreDouble" OnClick="() => Interaction.Enlarge(this, 2)" />
-        }
-        if ((flags & InteractionButtons.ExpandLess) == InteractionButtons.ExpandLess)
-        {
-            <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@Icons.Material.Filled.UnfoldLess" OnClick="() => Interaction.Shrink(this, 1)" />
-        }
-        if ((flags & InteractionButtons.ExpandMore) == InteractionButtons.ExpandMore)
-        {
-            <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@Icons.Material.Filled.UnfoldMore" OnClick="() => Interaction.Enlarge(this, 1)" />
-        }
+        <div class="side-panel-grip" role="separator" aria-orientation="horizontal" aria-label="Размер панели" tabindex="0"></div>
         if ((flags & InteractionButtons.TurnOver) == InteractionButtons.TurnOver)
         {
             <MudIconButton Color="Color.Inherit" DisableRipple="true" Icon="@Icons.Material.Filled.ImportExport" OnClick="Interaction.TurnOver" />
@@ -65,8 +45,6 @@
     [Microsoft.AspNetCore.Components.Parameter]
     public InteractionPanel InteractionPanel { get; set; }
 
-    public string PctSize { get; set; }
-
     #endregion
     #region Props
 
@@ -75,33 +53,21 @@
 
     #endregion
 
-    #region SVG
-    private const string UnfoldLessDouble = "<g><rect fill=\"none\" height=\"24\" width=\"24\"/></g><g><g><polygon points=\"16.58,1.41 15.16,0 11.99,3.17 8.82,0 7.41,1.41 11.99,6\"/><polygon points=\"16.58,6.41 15.16,5 11.99,8.17 8.82,5 7.41,6.41 11.99,11\"/><polygon points=\"7.42,17.59 8.84,19 12.01,15.83 15.18,19 16.59,17.59 12.01,13\"/><polygon points=\"7.42,22.59 8.84,24 12.01,20.83 15.18,24 16.59,22.59 12.01,18\"/></g></g>";
-    private const string UnfoldMoreDouble = "<g><rect fill=\"none\" height=\"24\" width=\"24\"></rect></g><g><g><g><path d=\"M12,7.83L15.17,11l1.41-1.41L12,5L7.41,9.59L8.83,11L12,7.83z M12,2.83L15.17,6l1.41-1.41L12,0L7.41,4.59L8.83,6L12,2.83 z M12,21.17L8.83,18l-1.41,1.41L12,24l4.59-4.59L15.17,18L12,21.17z M12,16.17L8.83,13l-1.41,1.41L12,19l4.59-4.59L15.17,13 L12,16.17z\"></path></g></g></g>";
-    #endregion
-
     protected void OnModelChangedHandler()
     {
         HasPrevious = Interaction.HasPrevious;
         HasNext = Interaction.HasNext;
     }
 
-    protected void OnResizeHandler(int size)
-    {
-        PctSize = Interaction.GetConfig().SizeMap[size][0].ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "%";
-    }
     protected override void OnInitialized()
     {
         DbParameters.OnChange += (a, b) => { StateHasChanged(); };
         Interaction.OnMainModelChanged += OnModelChangedHandler;
         Interaction.OnSideModelChanged += OnModelChangedHandler;
-        Interaction.OnResize += OnResizeHandler;
-        if (InteractionPanel != null) InteractionPanel.OnChildInitialized();
     }
 
     void IDisposable.Dispose()
     {
         Interaction.OnMainModelChanged -= OnModelChangedHandler;
-        Interaction.OnResize -= OnResizeHandler;
     }
 }

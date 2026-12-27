@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Bible_Blazer_PWA.DataBase;
 using Bible_Blazer_PWA.DomainObjects;
 using Bible_Blazer_PWA.Parameters;
+using Bible_Blazer_PWA.Services;
 using Bible_Blazer_PWA.Services.TextHandlers;
 
 namespace Bible_Blazer_PWA
@@ -73,7 +74,7 @@ namespace Bible_Blazer_PWA
         {
             _dataProvider = new DataBaseBibleServiceFetchStrategy(dataBase, parametersModel);
             _isLoaded = true;
-            _versesHandler = new VersesTextHandler(parametersModel.BibleRefVersesNumbersColor);
+            _versesHandler = new VersesTextHandler(ColorScheme.Link);
             _parametersModel = parametersModel;
         }
     }

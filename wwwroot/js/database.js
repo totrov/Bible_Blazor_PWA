@@ -705,7 +705,7 @@ window.database = {
             database.fetchJson('/Assets/verses.json', 'verses');
         },
         function /*1*/() {
-            database.fetchJson('/Assets/lessonUnits.json', 'lessonUnits');
+            database.fetchJson('/Assets/lesson-units.json', 'lessonUnits');
         },
         function /*2*/() {
             var transaction = context.db.transaction("lessons", "readwrite");

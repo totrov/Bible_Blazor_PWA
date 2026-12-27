@@ -2,6 +2,7 @@
 @using Bible_Blazer_PWA.Components.Interactor._SubComponents;
 @using static Bible_Blazer_PWA.Components.Interactor.Interaction;
 @inherits InteractionContainerComponent
+@inject IJSRuntime JS
 
 <MudContainer Style="padding-left:0; padding-right:0;">
     @InteractionRender
@@ -24,6 +25,7 @@
             InteractionRender = null;
             return;
         }
+        _ = JS.InvokeVoidAsync("sidePanel.reveal", true);
         BreadcrumbsFacade breadcrumbsFacade = new(model.Background);
         breadcrumbsFacade.SetBreadcrumbs(model.GetBreadcrumbs());
         bool t = !toggleSequenceNumbers;

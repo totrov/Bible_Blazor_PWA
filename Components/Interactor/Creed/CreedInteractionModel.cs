@@ -1,4 +1,5 @@
-﻿using Bible_Blazer_PWA.Components.Interactor.Home;
+﻿using Bible_Blazer_PWA.Services;
+using Bible_Blazer_PWA.Components.Interactor.Home;
 using MudBlazor;
 using System;
 using System.Collections.Generic;
@@ -10,7 +11,7 @@ namespace Bible_Blazer_PWA.Components.Interactor.Creed
         public override bool IsSide => true;
         public override bool ShouldPersistInHistory => false;
         public override Type ComponentType => typeof(CreedInteractionComponent);
-        public override string Background => "beige";
+        public override string Background => ColorScheme.Tint(2);
         public override IEnumerable<BreadcrumbsFacade.BreadcrumbRecord> GetBreadcrumbs()
         {
             yield return new BreadcrumbsFacade.BreadcrumbRecord

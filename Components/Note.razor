@@ -65,6 +65,7 @@
                 else
                 {
                     int referenceIndex = 0;
+                    LessonElementToken previous = null;
                     @foreach (var token in Tokens)
                     {
                         switch (token.Type)
@@ -76,11 +77,12 @@
                             case TokenType.BibleReference:
                                 var avoidClosure = referenceIndex;
                                 var onclick = () => { BibleRefModel.WithParameters<VersesProviderReferenceNumber>.Apply(new(VersesProvider, avoidClosure)); };
-                                var style = $"color: {DbParametersFacade.ParametersModel.ToolsBg}";
-                                <a href="" style="@style" @onclick="onclick" @onclick:preventDefault>@token.Text</a>
+                                var gap = LessonElementToken.GapAfter(previous);
+                                <text>@gap<a href="" class="bible-ref" @onclick="onclick" @onclick:preventDefault>@token.Text</a></text>
                                 referenceIndex++;
                                 break;
                         }
+                        previous = token;
                     }
                 }
             </MudCardContent>

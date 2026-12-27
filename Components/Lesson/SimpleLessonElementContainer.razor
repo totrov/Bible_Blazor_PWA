@@ -18,7 +18,9 @@
 </MudCard>
 
 @code {
-    internal string CardStyle { get => $"margin-top:{mediator.MarginTop};{mediator.Border};overflow-wrap: anywhere;"; }
+    // The margin and border settings of the blocks are not used here, these are their default values.
+    //internal string CardStyle { get => $"margin-top:{mediator.MarginTop};{mediator.Border};overflow-wrap: anywhere;"; }
+    internal string CardStyle => "margin-top:15px;overflow-wrap: anywhere;";
 
     private int activeNumber = 0;
 

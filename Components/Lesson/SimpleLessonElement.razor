@@ -10,6 +10,7 @@
 <MudCardHeader style="@Style">
     @{
         int referenceIndex = 0;
+        LessonElementToken previous = null;
     }
     <p>
         @foreach (var token in Tokens)
@@ -22,23 +23,13 @@
                     break;
                 case TokenType.BibleReference:
                     var avoidClosure = referenceIndex;
-                    var onclick = () => { Mediator.Activate(avoidClosure); };
-                    var style = $"color: {DbParametersFacade.ParametersModel.ToolsBg}";
-                    @if (Mediator.Parameters.HideBibleRefTabs != "True")
-                    {
-                    <a href="" style="@style" @onclick="onclick" @onclick:preventDefault>@token.Text</a>
-                    }
-                    else if (Mediator.Parameters.BibleTextAtTheBottom != "True")
-                    {
-                    <a href="" style="@style" @onmouseenter="onclick" @onmouseout="()=>Mediator.Activate(-1)" @onclick:preventDefault>@token.Text</a>
-                    }
-                    else
-                    {
-                    <a href="" style="@style" @onclick="onclick" @onclick:preventDefault>@token.Text</a>
-                    }
+                    var onclick = () => { Mediator.OpenInPanel(avoidClosure); };
+                    var gap = LessonElementToken.GapAfter(previous);
+                    <text>@gap<a href="" class="bible-ref" @onclick="onclick" @onclick:preventDefault>@token.Text</a></text>
                     referenceIndex++;
                     break;
             }
+            previous = token;
         }
     </p>
 
@@ -48,9 +39,10 @@
     [Microsoft.AspNetCore.Components.Parameter]
     public LessonElementMediator Mediator { get; set; }
 
+    // The weight setting of the first level is not used here: it would make the whole lesson bold.
     private string Style
     {
-        get => $"display:flex; background-color:{@Mediator.BackgroundColor};font-weight:{Mediator.FontWeight}; font-size:{Mediator.Parameters.FontSize}px;{Mediator.Border}";
+        get => $"display:flex; background-color:{@Mediator.BackgroundColor};font-weight:300; font-size:{Mediator.Parameters.FontSize}px;";
     }
 
     private LinkedList<LessonElementToken> _tokens;

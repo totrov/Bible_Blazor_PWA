@@ -186,3 +186,231 @@ app {
         display: block;
     }
 }
+
+a.bible-ref, a.bible-ref:hover, span.bible-ref {
+    color: var(--app-link);
+    font-weight: 500;
+}
+
+.bible-books-title {
+    margin: 12px 0 6px;
+    font-size: 13px;
+    color: #5c6869;
+}
+
+    .bible-books-title:first-child {
+        margin-top: 0;
+    }
+
+.bible-books {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    gap: 6px;
+}
+
+.mud-button-root.bible-book {
+    min-width: 0;
+    padding: 9px 2px;
+    border-radius: 8px;
+    text-align: center;
+    text-transform: none;
+}
+
+:root {
+    --panel-bar-height: 44px;
+}
+
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0;
+    height: clamp(var(--panel-bar-height), calc(var(--panel-share, 0.5) * 100vh), 100vh);
+    transition: height 0.2s;
+}
+
+/* Browser bars on a phone make 100vh taller than the visible part of the page. */
+@supports (height: 1dvh) {
+    .side-panel {
+        height: clamp(var(--panel-bar-height), calc(var(--panel-share, 0.5) * 100dvh), 100dvh);
+    }
+}
+
+.side-panel-dragging .side-panel {
+    transition: none;
+}
+
+    /* The bar stays visible at any size, everything else gives way to it. */
+    .side-panel > * {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .side-panel > hr {
+        display: none;
+    }
+
+.mud-toolbar.side-panel-bar {
+    flex: none;
+    height: var(--panel-bar-height);
+    gap: 8px;
+    cursor: row-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#InteractionPanelTop > .side-panel-bar {
+    margin-top: auto;
+}
+
+.side-panel-grip {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+    .side-panel-grip::before {
+        content: "";
+        width: 44px;
+        height: 5px;
+        border-radius: 3px;
+        background: currentColor;
+        opacity: 0.75;
+    }
+
+/* Bootstrap outlines a button as long as it has focus, that is, after every click. Keep it for the keyboard only. */
+button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.side-panel-bar .mud-icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background-color: var(--app-button);
+}
+
+    .side-panel-bar .mud-icon-button:active {
+        opacity: 0.7;
+    }
+
+    .side-panel-bar .mud-icon-button:disabled {
+        color: inherit !important;
+        background-color: var(--app-button);
+        opacity: 0.45;
+    }
+
+.color-palette {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 440px;
+    padding: 4px;
+}
+
+.color-swatch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+    .color-swatch[aria-pressed="true"] {
+        box-shadow: 0 0 0 2px white, 0 0 0 4px var(--app-main);
+    }
+
+.color-sample {
+    max-width: 440px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background-color: var(--app-tint-1);
+    overflow-wrap: anywhere;
+}
+
+/* The path is one line; the current page follows it or, when it does not fit, takes the whole width below. */
+.crumbs {
+    padding: 0 12px;
+    font-size: 14px;
+}
+
+.crumbs-clip {
+    overflow: hidden;
+    padding: 4px 0;
+}
+
+/* Every part starts with the room for its separator. At the start of a line that room, with the separator in it, is cut off. */
+.crumbs-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-left: -22px;
+}
+
+.crumbs-path, .crumb-current {
+    min-width: 0;
+    max-width: calc(100% - 22px);
+    margin-left: 22px;
+}
+
+.crumbs-path {
+    display: flex;
+}
+
+.crumb {
+    position: relative;
+    min-width: 0;
+}
+
+.crumbs-path .crumb + .crumb {
+    margin-left: 22px;
+}
+
+.crumb-icon {
+    flex: none;
+}
+
+    .crumbs-path .crumb + .crumb::before, .crumbs-path + .crumb-current::before {
+        content: "\203A";
+        position: absolute;
+        left: -14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8a9596;
+    }
+
+    .crumb button {
+        display: block;
+        max-width: 100%;
+        min-height: 36px;
+        padding: 6px 0;
+        border: 0;
+        background: none;
+        color: var(--app-link);
+        line-height: 24px;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .crumb button:focus-visible {
+            outline-offset: -2px;
+        }
+
+        .crumb button .mud-icon-root {
+            display: block;
+        }
+
+.crumb-current button {
+    color: #212529;
+    font-weight: 500;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}

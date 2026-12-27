@@ -46,7 +46,7 @@
                     else
                     {
                         <MudExpansionPanels MultiExpansion="true" DisableBorders="true" Elevation="0">
-                            <MudExpansionPanel IsInitiallyExpanded="true" Text="Главы" Style="background-color:#e9e9d0;">
+                            <MudExpansionPanel IsInitiallyExpanded="true" Text="Главы" Style="background-color:var(--app-tint-strong);">
                                 @foreach (BibleVersesReference chapterRef in ChapterReferences)
                                 {
                                     foreach (int chapterNumber in Enumerable.Range(chapterRef.Chapter, chapterRef.ChapterTo is null ? 1 : Math.Abs(chapterRef.ChapterTo.Value - chapterRef.Chapter) + 1))
@@ -79,7 +79,7 @@
                         <br />
                     }
                     (string _BibleRef, int chapterNumber, int verseNumber) = view.FirstVerseRef;
-                    <span @onclick="()=>InteractionModel.LinkClicked(_BibleRef, chapterNumber)" class="badge badge-primary" style="cursor:pointer; background-color:@dbParametersFacade.ParametersModel.BibleRefHighlightColor;color:@dbParametersFacade.ParametersModel.BibleRefVersesIntervalsColor;">@view.Badge</span>
+                    <span @onclick="()=>InteractionModel.LinkClicked(_BibleRef, chapterNumber)" class="badge badge-primary" style="cursor:pointer; background-color:var(--app-main);color:var(--app-on-main);">@view.Badge</span>
                     @((MarkupString)view.RawText)
                     isFirst = false;
                 }

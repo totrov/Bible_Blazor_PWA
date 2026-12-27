@@ -1,18 +1,44 @@
 ﻿@inherits InteractionComponentBase<SetupColorsInteractionModel>
 
 @using Bible_Blazer_PWA.Parameters;
+@using Bible_Blazer_PWA.Services;
 @using MudBlazor.Utilities;
 @inject DbParametersFacade dbParamteres;
 
 <div style="@GetStyle">
-    <MudContainer>
-        <MudColorPicker @bind-Text="@dbParamteres.ParametersModel.ToolsBg" PickerVariant="PickerVariant.Static" ColorPickerView="ColorPickerView.Palette" Palette="CustomPalette" />
+    <MudContainer Class="px-3 py-3">
+        <div class="color-palette" role="group" aria-label="Основной цвет">
+            @foreach (var swatch in Swatches)
+            {
+                bool isSelected = swatch.Color == selectedColor;
+                <button type="button" class="color-swatch" style="background-color:@swatch.Color;color:@swatch.CheckColor;"
+                        aria-label="@($"Цвет {swatch.Color}")" aria-pressed="@(isSelected ? "true" : "false")" @onclick="() => Select(swatch.Color)">
+                    @if (isSelected)
+                    {
+                        <MudIcon Icon="@Icons.Material.Filled.Check" />
+                    }
+                </button>
+            }
+        </div>
+        <div class="color-sample">
+            <span class="bible-ref">Быт.1-3</span>; - Сотворение, Грехопадение, Восстановл.<br />
+            (1)Библия - записанное С.Б. <span class="bible-ref">2Тим.3:16</span>.
+        </div>
     </MudContainer>
 </div>
 
 @code {
-    public IEnumerable<MudColor> CustomPalette { get; set; } = new MudColor[]
+    // Seven in a row, similar ones side by side: red and orange, earth, green and gray, blue and violet.
+    private static readonly (string Color, string CheckColor)[] Swatches = new[]
     {
-         "#7A3B2EFF", "#E06377FF", "#C83349FF", "#454140FF", "#E0876AFF", "#F4A688FF", "#BB3E03FF", "#625750FF", "#A2836EFF", "#5D5751FF", "#CA6702FF", "#888077FF", "#EE9B00FF", "#4BB456FF", "#618685FF", "#3E4444FF", "#0A9396FF", "#005F73FF", "#292F33FF", "#66757FFF", "#004E89FF", "#36486BFF", "#667292FF", "#4564BAFF", "#4040A1FF", "#2F195FFF", "#7E3878FF", "#563F46FF"
-    };
+        "#7a3b2e", "#c83349", "#e06377", "#e0876a", "#f4a688", "#bb3e03", "#ca6702",
+        "#ee9b00", "#a2836e", "#888077", "#625750", "#5d5751", "#563f46", "#454140",
+        "#4bb456", "#618685", "#0a9396", "#005f73", "#3e4444", "#66757f", "#292f33",
+        "#004e89", "#36486b", "#667292", "#4564ba", "#4040a1", "#2f195f", "#7e3878"
+    }.Select(color => (color, new ColorScheme(color).OnMainColor.Value)).ToArray();
+
+    // The saved value may contain transparency, the swatches do not.
+    private string selectedColor => new MudColor(dbParamteres.ParametersModel.ToolsBg).ToString(MudColorOutputFormats.Hex);
+
+    private void Select(string color) => dbParamteres.ParametersModel.ToolsBg = color;
 }

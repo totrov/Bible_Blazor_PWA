@@ -89,7 +89,7 @@ namespace BibleComponents
                     return;
                 }
 
-                BibleRefsWriterModel = BibleRefModel.WithParameters<VersesProviderReferenceNumber>.Apply(new (VersesProvider, number));
+                OpenInPanel(number);
                 return;
             }
             if (Parameters.HideBibleRefTabs == "True")
@@ -101,6 +101,11 @@ namespace BibleComponents
             {
                 Tabs?.ActivatePanel(number);
             }
+        }
+
+        public void OpenInPanel(int number)
+        {
+            BibleRefsWriterModel = BibleRefModel.WithParameters<VersesProviderReferenceNumber>.Apply(new(VersesProvider, number));
         }
 
         public async Task AddNote(string _value)

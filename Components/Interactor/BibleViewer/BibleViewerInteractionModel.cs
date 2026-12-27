@@ -1,4 +1,5 @@
-﻿using Bible_Blazer_PWA.Components.Interactor.Bible;
+﻿using Bible_Blazer_PWA.Services;
+using Bible_Blazer_PWA.Components.Interactor.Bible;
 using Bible_Blazer_PWA.Components.Interactor.Home;
 using Bible_Blazer_PWA.Static;
 using DocumentFormat.OpenXml.Bibliography;
@@ -15,7 +16,7 @@ namespace Bible_Blazer_PWA.Components.Interactor.BibleViewer
         public override bool IsSide => true;
         public override bool ShouldPersistInHistory => true;
         public override Type ComponentType => typeof(BibleViewerInteractionComponent);
-        public override string Background => "beige";
+        public override string Background => ColorScheme.Tint(2);
         public string BookShortName { get; set; }
         public int VerseNumber { get; set; }
         public int ChapterNumber { get; set; }

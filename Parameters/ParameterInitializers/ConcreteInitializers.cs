@@ -220,8 +220,6 @@ namespace Bible_Blazer_PWA.Parameters.ParameterInitializers
             return (int)(
                 InteractionButtons.Back
                 | InteractionButtons.Forward
-                | InteractionButtons.ExpandLess
-                | InteractionButtons.ExpandMore
                 | InteractionButtons.TurnOver
                 | InteractionButtons.Close);
         }

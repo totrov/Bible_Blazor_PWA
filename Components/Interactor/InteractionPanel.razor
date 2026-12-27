@@ -14,15 +14,15 @@
 @using System.Threading;
 
 @inject DbParametersFacade DbParameters;
-<CenteredFixedContainer @ref="hiddenCloneTop" IsActive="!IsBottom" IsHiddenClone="true" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed"></CenteredFixedContainer>
-<BreadcrumbsStub Items="@(new List<BreadcrumbItem>{new BreadcrumbItem("#","#")})" IsCollapsed="@(IsBottom || IsCollapsed)"></BreadcrumbsStub>
+@inject IJSRuntime JS
+<CenteredFixedContainer IsActive="!IsBottom" IsHiddenClone="true" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed"></CenteredFixedContainer>
 
 <MainContentPanel OnModelChanged="OnModelChanged" @ref="MainContentPanel" InteractionPanelComponent="this"></MainContentPanel>
-<CenteredFixedContainer id="@Id" @ref="child" IsActive="true" IsHiddenClone="false" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed">
+<CenteredFixedContainer id="@Id" IsActive="true" IsHiddenClone="false" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed">
         @InteractionRender
 </CenteredFixedContainer>
 
-<CenteredFixedContainer @ref="hiddenCloneBottom" IsActive="IsBottom" IsHiddenClone="true" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed"></CenteredFixedContainer>
+<CenteredFixedContainer IsActive="IsBottom" IsHiddenClone="true" Elevation="0" Bottom="IsBottom" Side="IsSide" Collapsed="IsCollapsed"></CenteredFixedContainer>
 
 @code {
     #region Parameters
@@ -39,17 +39,6 @@
                 _isBottom = value;
                 OnPositionChanged.InvokeAsync(CalcPosition(IsSide, _isBottom));
             }
-        }
-    }
-
-    public int Size
-    {
-        get => child.Size;
-        set
-        {
-            child.Size = value;
-            hiddenCloneTop.Size = value;
-            hiddenCloneBottom.Size = value;
         }
     }
 
@@ -81,15 +70,7 @@
     }
     #endregion
 
-    #region Events
-    public event Action ChildInitialized;
-    public void OnChildInitialized() => ChildInitialized?.Invoke();
-    #endregion
-
     private RenderFragment? InteractionRender { get; set; }
-    private CenteredFixedContainer child;
-    private CenteredFixedContainer hiddenCloneTop;
-    private CenteredFixedContainer hiddenCloneBottom;
     private MainContentPanel MainContentPanel;
 
     [Microsoft.AspNetCore.Components.Parameter]
@@ -101,6 +82,7 @@
     {
         if (model != null)
         {
+            _ = JS.InvokeVoidAsync("sidePanel.reveal", false);
             if (!fromTurnoverEvent)
             {
                 Interaction.OnTurnOver += () => SetInteractionModel(model, true);
@@ -224,14 +206,5 @@
         new Interaction(this, DbParameters);
         Interaction.OnTurnOver += () => IsBottom = !IsBottom;
         Interaction.OnTurnOver += () => this.SetInteractionModel(null, false);
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        base.OnAfterRender(firstRender);
-        if (firstRender)
-        {
-            Size = Size;
-        }
     }
 }

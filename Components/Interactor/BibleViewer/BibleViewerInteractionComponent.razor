@@ -85,7 +85,7 @@
     {
         await base.OnInitializedAsync();
         var bookIdTask = Bible.GetBookIdByShortNameAsync(InteractionModel.BookShortName);
-        versesHandler = new VersesTextHandler(parameters.BibleRefVersesNumbersColor);
+        versesHandler = new VersesTextHandler(Bible_Blazer_PWA.Services.ColorScheme.Link);
         BookId = await bookIdTask;
 
         foreach (SubheadingDTO subheading in (await (await db.GetRangeFromObjectStoreByIndex<SubheadingDTO>(

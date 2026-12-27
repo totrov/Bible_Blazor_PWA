@@ -590,6 +590,7 @@ namespace Bible_Blazer_PWA.Parameters
     {
         Back =                  1 << 0,
         Forward =               1 << 1,
+        // The four size buttons are gone, but the saved settings of the users still contain these names.
         ExpandLessDouble =      1 << 2,
         ExpandMoreDouble =      1 << 3,
         ExpandLess =            1 << 4,

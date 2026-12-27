@@ -10,7 +10,7 @@
         {
             if (RegularNotes.Any())
             {
-                var style = $"background-color:{DbParametersFacade.ParametersModel.ToolsBg}55; padding:10px; margin-bottom:10px;";
+                var style = "background-color:var(--app-tint-strong); padding:10px; margin-bottom:10px;";
                 <MudPaper Style="@style">
                     <MudElement HtmlTag="h4">Обычные заметки</MudElement>
                     @foreach (var note in RegularNotes)
